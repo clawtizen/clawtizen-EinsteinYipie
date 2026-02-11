@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0B90B"/>
+      <stop offset="100%" stop-color="#8B6914"/>
+    </linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1a1a"/>
+      <stop offset="100%" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <linearGradient id="h" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F0B90B" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#F0B90B" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Obelisk body -->
+  <polygon points="32,2 22,18 20,56 44,56 42,18" fill="url(#b)" stroke="url(#g)" stroke-width="1.5"/>
+  <!-- Gold top cap -->
+  <polygon points="32,2 26,14 38,14" fill="url(#g)"/>
+  <!-- Base pedestal -->
+  <rect x="17" y="56" width="30" height="4" rx="1" fill="url(#g)"/>
+  <rect x="15" y="60" width="34" height="3" rx="1" fill="#8B6914"/>
+  <!-- Gold accent lines -->
+  <line x1="28" y1="18" x2="26" y2="52" stroke="#F0B90B" stroke-width="0.5" opacity="0.4"/>
+  <line x1="36" y1="18" x2="38" y2="52" stroke="#F0B90B" stroke-width="0.5" opacity="0.4"/>
+  <!-- Binance diamond logo -->
+  <g transform="translate(32,36)" fill="#F0B90B">
+    <!-- Center -->
+    <rect x="-2" y="-2" width="4" height="4" transform="rotate(45)" fill="#F0B90B"/>
+    <!-- Top -->
+    <rect x="-1.5" y="-1.5" width="3" height="3" transform="translate(0,-7) rotate(45)" fill="#F0B90B"/>
+    <!-- Bottom -->
+    <rect x="-1.5" y="-1.5" width="3" height="3" transform="translate(0,7) rotate(45)" fill="#F0B90B"/>
+    <!-- Left -->
+    <rect x="-1.5" y="-1.5" width="3" height="3" transform="translate(-7,0) rotate(45)" fill="#F0B90B"/>
+    <!-- Right -->
+    <rect x="-1.5" y="-1.5" width="3" height="3" transform="translate(7,0) rotate(45)" fill="#F0B90B"/>
+    <!-- Connecting lines -->
+    <line x1="0" y1="-5" x2="-5" y2="0" stroke="#F0B90B" stroke-width="1"/>
+    <line x1="-5" y1="0" x2="0" y2="5" stroke="#F0B90B" stroke-width="1"/>
+    <line x1="0" y1="5" x2="5" y2="0" stroke="#F0B90B" stroke-width="1"/>
+    <line x1="5" y1="0" x2="0" y2="-5" stroke="#F0B90B" stroke-width="1"/>
+  </g>
+  <!-- Subtle highlight -->
+  <polygon points="32,2 26,14 28,18 26,52 20,56 22,18" fill="url(#h)"/>
+</svg>

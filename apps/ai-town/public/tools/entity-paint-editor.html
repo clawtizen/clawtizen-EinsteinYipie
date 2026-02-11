@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entity Paint Editor</title>
+  <style>
+    :root {
+      --bg: #111417;
+      --panel: #1a1f24;
+      --ink: #e9f0f6;
+      --muted: #8ea3b5;
+      --line: #2b3945;
+      --accent: #33d6ff;
+      --good: #66f2a3;
+      --warn: #ffbf4d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+      color: var(--ink);
+      background: radial-gradient(1200px 800px at 10% -10%, #1f2c38 0%, #111417 60%);
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+    }
+    .panel {
+      border-right: 1px solid var(--line);
+      background: linear-gradient(180deg, #1a1f24 0%, #14191e 100%);
+      padding: 14px;
+      overflow: auto;
+    }
+    .main {
+      padding: 10px;
+      overflow: auto;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .sec { margin-bottom: 12px; }
+    .sec h2 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    label { display: block; font-size: 12px; margin: 6px 0 4px; color: var(--muted); }
+    input, select, button, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #0f1419;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 8px;
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+      background: linear-gradient(180deg, #1f2c39, #16212a);
+    }
+    button:hover { border-color: var(--accent); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .k { color: var(--warn); }
+    .ok { color: var(--good); }
+    canvas {
+      display: block;
+      background: #0c1116;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      image-rendering: pixelated;
+    }
+    .status {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <aside class="panel">
+    <h1>Entity Paint Editor</h1>
+
+    <div class="sec">
+      <h2>Data</h2>
+      <label>Atlas Image URL</label>
+      <input id="atlasUrl" value="/assets/binance_town/atlas_all_clean.png" />
+      <label>Entities JSON URL</label>
+      <input id="entitiesUrl" value="/assets/binance_town/atlas_all_entities_final.json" />
+      <button id="loadBtn">Load</button>
+    </div>
+
+    <div class="sec">
+      <h2>Entity</h2>
+      <div class="row3">
+        <div>
+          <label>Entity ID</label>
+          <input id="entityId" type="number" value="0" />
+        </div>
+        <div>
+          <label>Tile Size</label>
+          <input id="tileSize" type="number" value="32" />
+        </div>
+        <div>
+          <label>Zoom</label>
+          <input id="zoom" type="number" step="0.1" min="0.2" value="0.9" />
+        </div>
+      </div>
+      <div class="row3">
+        <button id="prevEntityBtn">Prev</button>
+        <button id="applyEntityBtn">Apply Entity</button>
+        <button id="nextEntityBtn">Next</button>
+      </div>
+      <div class="row">
+        <button id="clearPaintBtn">Clear Current</button>
+        <button id="saveDraftBtn">Save Draft</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>Paint</h2>
+      <div class="row">
+        <div>
+          <label>Current Group ID</label>
+          <input id="groupId" type="number" min="1" value="1" />
+        </div>
+        <div>
+          <label>Group Name</label>
+          <input id="groupName" value="group_1" />
+        </div>
+      </div>
+      <div class="row">
+        <button id="syncNameBtn">Sync Name</button>
+        <button id="eraseGroupBtn">Erase Current Group</button>
+      </div>
+      <p class="hint">
+        左键涂色，<span class="k">Shift+左键</span>擦除。<br/>
+        只会作用于当前实体覆盖的 32x32 格子。
+      </p>
+    </div>
+
+    <div class="sec">
+      <h2>Export</h2>
+      <div class="row">
+        <button id="copyBtn">Copy JSON</button>
+        <button id="downloadBtn">Download JSON</button>
+      </div>
+      <label>Refine JSON Repo Path</label>
+      <input id="refinePath" value="apps/ai-town/public/assets/binance_town/refine_presets/paint_refine.json" />
+      <div class="row">
+        <button id="copySaveCmdBtn">Copy Save Cmd</button>
+        <button id="copyApplyCmdBtn">Copy Save+Apply Cmd</button>
+      </div>
+      <button id="applyNowBtn">Save+Apply Now</button>
+      <textarea id="jsonOut" rows="10" readonly></textarea>
+    </div>
+
+    <div id="status" class="status">Ready.</div>
+  </aside>
+
+  <main class="main">
+    <canvas id="canvas"></canvas>
+  </main>
+
+  <script>
+    const state = {
+      atlasImg: null,
+      atlasData: null,
+      entities: [],
+      entityIndexById: new Map(),
+      entityNavIds: [],
+      entityNavIndexById: new Map(),
+      selected: null,
+      crop: null,
+      tileSize: 32,
+      zoom: 0.9,
+      paint: new Map(), // key tx,ty => groupId
+      groupNames: new Map([[1, 'group_1']]),
+      paintStore: new Map(), // entityId -> Map(tileKey, groupId)
+      groupNameStore: new Map(), // entityId -> Map(groupId, name)
+      dragging: false,
+      eraseMode: false,
+      dirty: false,
+    };
+
+    const els = {
+      atlasUrl: document.getElementById('atlasUrl'),
+      entitiesUrl: document.getElementById('entitiesUrl'),
+      loadBtn: document.getElementById('loadBtn'),
+      entityId: document.getElementById('entityId'),
+      tileSize: document.getElementById('tileSize'),
+      zoom: document.getElementById('zoom'),
+      prevEntityBtn: document.getElementById('prevEntityBtn'),
+      applyEntityBtn: document.getElementById('applyEntityBtn'),
+      nextEntityBtn: document.getElementById('nextEntityBtn'),
+      clearPaintBtn: document.getElementById('clearPaintBtn'),
+      saveDraftBtn: document.getElementById('saveDraftBtn'),
+      groupId: document.getElementById('groupId'),
+      groupName: document.getElementById('groupName'),
+      syncNameBtn: document.getElementById('syncNameBtn'),
+      eraseGroupBtn: document.getElementById('eraseGroupBtn'),
+      copyBtn: document.getElementById('copyBtn'),
+      downloadBtn: document.getElementById('downloadBtn'),
+      refinePath: document.getElementById('refinePath'),
+      copySaveCmdBtn: document.getElementById('copySaveCmdBtn'),
+      copyApplyCmdBtn: document.getElementById('copyApplyCmdBtn'),
+      applyNowBtn: document.getElementById('applyNowBtn'),
+      jsonOut: document.getElementById('jsonOut'),
+      status: document.getElementById('status'),
+      canvas: document.getElementById('canvas'),
+    };
+
+    const ctx = els.canvas.getContext('2d');
+
+    function setStatus(msg) { els.status.textContent = msg; }
+    function setDirty(v) {
+      state.dirty = !!v;
+      if (state.dirty) {
+        els.status.style.color = '#ffbf4d';
+      } else {
+        els.status.style.color = '#8ea3b5';
+      }
+    }
+    function cloneMap(m) { return new Map(m); }
+    function currentEntityId() {
+      return state.selected ? Number(state.selected.id) : Number(els.entityId.value);
+    }
+    function draftStorageKey() {
+      return `entity_paint_draft:${currentEntityId()}`;
+    }
+
+    function saveCurrentBuffers() {
+      if (!state.selected) return;
+      const eid = Number(state.selected.id);
+      state.paintStore.set(eid, cloneMap(state.paint));
+      state.groupNameStore.set(eid, cloneMap(state.groupNames));
+    }
+
+    function loadBuffersForEntity(entityId) {
+      const p = state.paintStore.get(entityId);
+      const g = state.groupNameStore.get(entityId);
+      if (p) {
+        state.paint = cloneMap(p);
+        state.groupNames = g ? cloneMap(g) : new Map([[1, 'group_1']]);
+      } else {
+        const raw = localStorage.getItem(`entity_paint_draft:${entityId}`);
+        if (raw) {
+          try {
+            const d = JSON.parse(raw);
+            const gp = Array.isArray(d.groups) ? d.groups : [];
+            const gn = Array.isArray(d.groupNames) ? d.groupNames : [];
+            state.paint = new Map(gp);
+            state.groupNames = new Map(gn);
+          } catch {
+            state.paint = new Map();
+            state.groupNames = new Map([[1, 'group_1']]);
+          }
+        } else {
+          state.paint = new Map();
+          state.groupNames = new Map([[1, 'group_1']]);
+        }
+      }
+      const gid = Math.max(1, Number(els.groupId.value) || 1);
+      if (!state.groupNames.has(gid)) state.groupNames.set(gid, `group_${gid}`);
+      els.groupName.value = state.groupNames.get(gid);
+    }
+
+    function colorForGroup(groupId) {
+      const h = (groupId * 47) % 360;
+      return `hsla(${h}, 82%, 56%, 0.35)`;
+    }
+
+    function strokeForGroup(groupId) {
+      const h = (groupId * 47) % 360;
+      return `hsl(${h}, 92%, 64%)`;
+    }
+
+    function tileKey(tx, ty) { return `${tx},${ty}`; }
+
+    async function loadData() {
+      const atlasUrl = els.atlasUrl.value.trim();
+      const entitiesUrl = els.entitiesUrl.value.trim();
+      if (!atlasUrl || !entitiesUrl) return;
+
+      const img = new Image();
+      img.src = atlasUrl + (atlasUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
+      await img.decode();
+
+      const res = await fetch(entitiesUrl + (entitiesUrl.includes('?') ? '&' : '?') + 't=' + Date.now());
+      if (!res.ok) throw new Error(`Failed to load entities json: ${res.status}`);
+      const json = await res.json();
+
+      state.atlasImg = img;
+      state.entities = Array.isArray(json.entities) ? json.entities : [];
+      state.entityIndexById.clear();
+      state.entities.forEach((e, i) => state.entityIndexById.set(Number(e.id), i));
+      const nav = state.entities
+        .map(e => {
+          const id = Number(e.id);
+          const area = Number(e.area) || ((e.bbox?.w || 0) * (e.bbox?.h || 0));
+          return { id, area };
+        })
+        .filter(x => Number.isFinite(x.id))
+        .sort((a, b) => (b.area - a.area) || (a.id - b.id));
+      state.entityNavIds = nav.map(x => x.id);
+      state.entityNavIndexById.clear();
+      state.entityNavIds.forEach((id, i) => state.entityNavIndexById.set(id, i));
+      state.paintStore.clear();
+      state.groupNameStore.clear();
+
+      const off = document.createElement('canvas');
+      off.width = img.width;
+      off.height = img.height;
+      const offCtx = off.getContext('2d');
+      offCtx.drawImage(img, 0, 0);
+      state.atlasData = offCtx.getImageData(0, 0, img.width, img.height).data;
+
+      const ids = state.entities.map(e => Number(e.id)).filter(v => Number.isFinite(v));
+      const minId = ids.length ? Math.min(...ids) : 'N/A';
+      const maxId = ids.length ? Math.max(...ids) : 'N/A';
+      setStatus(`Loaded atlas ${img.width}x${img.height}, entities=${state.entities.length}, idRange=${minId}-${maxId}`);
+      setDirty(false);
+      applyEntity();
+    }
+
+    function findEntityById(id) {
+      return state.entities.find(e => Number(e.id) === id) || null;
+    }
+
+    function applyEntity() {
+      saveCurrentBuffers();
+      let id = Number(els.entityId.value);
+      const tileSize = Math.max(1, Number(els.tileSize.value) || 32);
+      const zoom = Math.max(0.2, Number(els.zoom.value) || 0.9);
+      state.tileSize = tileSize;
+      state.zoom = zoom;
+
+      let ent = findEntityById(id);
+      if (!ent && state.entityNavIds.length > 0) {
+        ent = findEntityById(state.entityNavIds[0]);
+      }
+      if (!ent && state.entities.length > 0) {
+        ent = state.entities[0];
+        id = Number(ent.id);
+        els.entityId.value = String(id);
+      }
+      if (ent && Number(els.entityId.value) !== Number(ent.id)) {
+        els.entityId.value = String(ent.id);
+        id = Number(ent.id);
+      }
+      if (!ent || !ent.bbox) {
+        setStatus(`Entity ${id} not found.`);
+        return;
+      }
+      state.selected = ent;
+      loadBuffersForEntity(id);
+
+      const pad = tileSize;
+      const x = Math.max(0, ent.bbox.x - pad);
+      const y = Math.max(0, ent.bbox.y - pad);
+      const x2 = Math.min(state.atlasImg.width, ent.bbox.x + ent.bbox.w + pad);
+      const y2 = Math.min(state.atlasImg.height, ent.bbox.y + ent.bbox.h + pad);
+      state.crop = { x, y, w: x2 - x, h: y2 - y };
+
+      resizeCanvas();
+      redraw();
+      refreshExport();
+
+      setStatus(`Entity ${id} bbox=(${ent.bbox.x},${ent.bbox.y},${ent.bbox.w}x${ent.bbox.h})`);
+    }
+
+    function resizeCanvas() {
+      if (!state.crop) return;
+      els.canvas.width = Math.max(1, Math.round(state.crop.w * state.zoom));
+      els.canvas.height = Math.max(1, Math.round(state.crop.h * state.zoom));
+    }
+
+    function alphaAt(x, y) {
+      const idx = (y * state.atlasImg.width + x) * 4 + 3;
+      return state.atlasData[idx] || 0;
+    }
+
+    function tileRectGlobal(tx, ty) {
+      const s = state.tileSize;
+      return { x: tx * s, y: ty * s, w: s, h: s };
+    }
+
+    function tileOverlapsSelected(tx, ty) {
+      if (!state.selected) return false;
+      const bb = state.selected.bbox;
+      const tr = tileRectGlobal(tx, ty);
+      const ix0 = Math.max(tr.x, bb.x);
+      const iy0 = Math.max(tr.y, bb.y);
+      const ix1 = Math.min(tr.x + tr.w, bb.x + bb.w);
+      const iy1 = Math.min(tr.y + tr.h, bb.y + bb.h);
+      if (ix1 <= ix0 || iy1 <= iy0) return false;
+
+      for (let y = iy0; y < iy1; y += 2) {
+        for (let x = ix0; x < ix1; x += 2) {
+          if (alphaAt(x, y) >= 16) return true;
+        }
+      }
+      return false;
+    }
+
+    function globalToCanvas(x, y) {
+      return {
+        x: (x - state.crop.x) * state.zoom,
+        y: (y - state.crop.y) * state.zoom,
+      };
+    }
+
+    function canvasToTile(mx, my) {
+      const gx = Math.floor(mx / state.zoom) + state.crop.x;
+      const gy = Math.floor(my / state.zoom) + state.crop.y;
+      const tx = Math.floor(gx / state.tileSize);
+      const ty = Math.floor(gy / state.tileSize);
+      return { tx, ty };
+    }
+
+    function redraw() {
+      if (!state.atlasImg || !state.crop) return;
+      const c = state.crop;
+      ctx.clearRect(0, 0, els.canvas.width, els.canvas.height);
+      ctx.drawImage(
+        state.atlasImg,
+        c.x, c.y, c.w, c.h,
+        0, 0, els.canvas.width, els.canvas.height
+      );
+
+      const s = state.tileSize;
+      const tx0 = Math.floor(c.x / s);
+      const ty0 = Math.floor(c.y / s);
+      const tx1 = Math.floor((c.x + c.w - 1) / s);
+      const ty1 = Math.floor((c.y + c.h - 1) / s);
+
+      for (let ty = ty0; ty <= ty1; ty++) {
+        for (let tx = tx0; tx <= tx1; tx++) {
+          const tr = tileRectGlobal(tx, ty);
+          const p = globalToCanvas(tr.x, tr.y);
+          const rw = tr.w * state.zoom;
+          const rh = tr.h * state.zoom;
+
+          const active = tileOverlapsSelected(tx, ty);
+          if (!active) continue;
+
+          const k = tileKey(tx, ty);
+          const gid = state.paint.get(k);
+          if (gid != null) {
+            ctx.fillStyle = colorForGroup(gid);
+            ctx.fillRect(p.x, p.y, rw, rh);
+            ctx.strokeStyle = strokeForGroup(gid);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(p.x + 1, p.y + 1, rw - 2, rh - 2);
+
+            ctx.fillStyle = '#fff';
+            ctx.font = `${Math.max(10, Math.round(11 * state.zoom))}px monospace`;
+            ctx.fillText(String(gid), p.x + 4, p.y + 14);
+          }
+
+          ctx.strokeStyle = 'rgba(51,214,255,0.55)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(p.x + 0.5, p.y + 0.5, rw - 1, rh - 1);
+        }
+      }
+
+      if (state.selected && state.selected.bbox) {
+        const bb = state.selected.bbox;
+        const p = globalToCanvas(bb.x, bb.y);
+        const bw = bb.w * state.zoom;
+        const bh = bb.h * state.zoom;
+        ctx.strokeStyle = 'rgba(102,242,163,0.95)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(p.x + 1, p.y + 1, bw - 2, bh - 2);
+      }
+    }
+
+    function paintAt(mx, my) {
+      if (!state.crop || !state.selected) return;
+      const { tx, ty } = canvasToTile(mx, my);
+      if (!tileOverlapsSelected(tx, ty)) return;
+
+      const key = tileKey(tx, ty);
+      if (state.eraseMode) {
+        state.paint.delete(key);
+      } else {
+        const gid = Math.max(1, Number(els.groupId.value) || 1);
+        state.paint.set(key, gid);
+      }
+      saveCurrentBuffers();
+      setDirty(true);
+      redraw();
+      refreshExport();
+    }
+
+    function refreshExport() {
+      const targetId = Number(els.entityId.value);
+      const tileSize = Math.max(1, Number(els.tileSize.value) || 32);
+
+      const groups = new Map();
+      for (const [k, gid] of state.paint.entries()) {
+        if (!groups.has(gid)) groups.set(gid, []);
+        const [tx, ty] = k.split(',').map(Number);
+        groups.get(gid).push([tx, ty]);
+      }
+
+      const outGroups = [...groups.entries()]
+        .sort((a, b) => a[0] - b[0])
+        .map(([gid, tiles]) => ({
+          name: state.groupNames.get(gid) || `group_${gid}`,
+          tiles: tiles.sort((a, b) => (a[1] - b[1]) || (a[0] - b[0])),
+        }));
+
+      const payload = {
+        tile_paint_groups: [
+          {
+            target_entity_id: targetId,
+            tile_size: tileSize,
+            grid_origin: { x: 0, y: 0 },
+            groups: outGroups,
+          },
+        ],
+        split_entity_to_tiles: [],
+        manual_boxes: [],
+        semantic_split: [],
+      };
+
+      els.jsonOut.value = JSON.stringify(payload, null, 2);
+    }
+
+    function syncGroupName() {
+      const gid = Math.max(1, Number(els.groupId.value) || 1);
+      const name = (els.groupName.value || '').trim() || `group_${gid}`;
+      state.groupNames.set(gid, name);
+      els.groupName.value = name;
+      saveCurrentBuffers();
+      setDirty(true);
+      refreshExport();
+    }
+
+    function eraseCurrentGroup() {
+      const gid = Math.max(1, Number(els.groupId.value) || 1);
+      for (const [k, v] of [...state.paint.entries()]) {
+        if (v === gid) state.paint.delete(k);
+      }
+      saveCurrentBuffers();
+      setDirty(true);
+      redraw();
+      refreshExport();
+    }
+
+    function saveDraftToLocal() {
+      const payload = {
+        version: 1,
+        entityId: currentEntityId(),
+        tileSize: Math.max(1, Number(els.tileSize.value) || 32),
+        groups: [...state.paint.entries()],
+        groupNames: [...state.groupNames.entries()],
+      };
+      localStorage.setItem(draftStorageKey(), JSON.stringify(payload));
+      setDirty(false);
+      setStatus(`Draft saved in browser memory for entity ${payload.entityId}.`);
+    }
+
+    async function copyJson() {
+      await copyText(els.jsonOut.value, 'Copied refine JSON to clipboard.');
+    }
+
+    function downloadJson() {
+      const id = Number(els.entityId.value);
+      const blob = new Blob([els.jsonOut.value], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `paint_refine_entity_${id}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function buildSaveCmd() {
+      const path = (els.refinePath.value || '').trim() || 'apps/ai-town/public/assets/binance_town/refine_presets/paint_refine.json';
+      const json = els.jsonOut.value.trim();
+      return `cat > ${path} <<'JSON'\\n${json}\\nJSON`;
+    }
+
+    function sourceToRepoPath(rawInput, fallback) {
+      let p = (rawInput || '').trim();
+      if (!p) return fallback;
+      try {
+        if (/^https?:\/\//i.test(p)) {
+          const u = new URL(p);
+          p = u.pathname || '';
+        }
+      } catch {}
+      if (p.startsWith('/ai-town/')) p = p.slice('/ai-town'.length);
+      if (p.startsWith('/assets/')) return `apps/ai-town/public${p}`;
+      if (p.startsWith('assets/')) return `apps/ai-town/public/${p}`;
+      if (p.startsWith('./')) p = p.slice(2);
+      return p || fallback;
+    }
+
+    function buildApplyCmd(includeSave = false) {
+      const path = (els.refinePath.value || '').trim() || 'apps/ai-town/public/assets/binance_town/refine_presets/paint_refine.json';
+      const atlasPath = sourceToRepoPath(
+        (els.atlasUrl.value || '').trim(),
+        'apps/ai-town/public/assets/binance_town/atlas_all_clean.png'
+      );
+      const boxesPath = sourceToRepoPath(
+        (els.entitiesUrl.value || '').trim(),
+        'apps/ai-town/public/assets/binance_town/atlas_all_entities_final.json'
+      );
+      const apply = [
+        'python scripts/segment_entities_masks.py \\',
+        `  ${atlasPath} \\`,
+        `  --boxes-json ${boxesPath} \\`,
+        `  --refine-json ${path} \\`,
+        '  --alpha-threshold 16 \\',
+        '  --min-area 80 \\',
+        '  --out-json apps/ai-town/public/assets/binance_town/atlas_all_entities_final.json \\',
+        '  --out-preview apps/ai-town/public/assets/binance_town/atlas_all_entities_final_preview.png \\',
+        '  --out-masks-dir apps/ai-town/public/assets/binance_town/entities/masks',
+      ].join('\\n');
+      if (!includeSave) return apply;
+      return `${buildSaveCmd()}\\n\\n${apply}`;
+    }
+
+    async function copyText(text, okMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus(okMsg);
+      } catch {
+        setStatus('Copy failed.');
+      }
+    }
+
+    async function saveAndApplyNow() {
+      saveCurrentBuffers();
+      refreshExport();
+      const refinePath = (els.refinePath.value || '').trim();
+      const refineJson = els.jsonOut.value;
+      if (!refinePath || !refineJson.trim()) {
+        setStatus('Refine path or JSON is empty.');
+        return;
+      }
+      let payloadObj = null;
+      try {
+        payloadObj = JSON.parse(refineJson);
+      } catch {
+        setStatus('Refine JSON is invalid.');
+        return;
+      }
+      const tpg = Array.isArray(payloadObj.tile_paint_groups) ? payloadObj.tile_paint_groups : [];
+      const groups = tpg[0] && Array.isArray(tpg[0].groups) ? tpg[0].groups : [];
+      if (groups.length <= 1) {
+        setStatus('Only 1 group found: this usually will not split the entity. Paint at least 2 groups.');
+      }
+      setStatus('Applying... (this may take a few seconds)');
+      const base = location.pathname.startsWith('/ai-town/') ? '/ai-town' : '';
+      const res = await fetch(`${base}/api/entity-paint/save-and-apply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          refinePath,
+          refineJson,
+          atlasSource: (els.atlasUrl.value || '').trim(),
+          boxesSource: (els.entitiesUrl.value || '').trim(),
+          outJsonPath: 'apps/ai-town/public/assets/binance_town/atlas_all_entities_final.json',
+          outPreviewPath: 'apps/ai-town/public/assets/binance_town/atlas_all_entities_final_preview.png',
+          outMasksDir: 'apps/ai-town/public/assets/binance_town/entities/masks',
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        setStatus(`Apply failed: ${data.error || res.status}`);
+        return;
+      }
+      setDirty(false);
+      setStatus(`Applied.\nrefine=${data.refinePath || ''}\nboxes=${data.boxesPath || ''}\nout=${data.outJsonPath || ''}`);
+      els.entityId.value = '';
+      await loadData();
+    }
+
+    els.loadBtn.addEventListener('click', async () => {
+      try {
+        await loadData();
+      } catch (err) {
+        setStatus(`Load failed: ${err.message || err}`);
+      }
+    });
+
+    els.applyEntityBtn.addEventListener('click', () => {
+      applyEntity();
+    });
+
+    els.prevEntityBtn.addEventListener('click', () => {
+      const id = Number(els.entityId.value);
+      const idx = state.entityNavIndexById.has(id) ? state.entityNavIndexById.get(id) : 0;
+      if (idx > 0) {
+        const prevId = state.entityNavIds[idx - 1];
+        els.entityId.value = String(prevId);
+        applyEntity();
+      }
+    });
+
+    els.nextEntityBtn.addEventListener('click', () => {
+      const id = Number(els.entityId.value);
+      const idx = state.entityNavIndexById.has(id) ? state.entityNavIndexById.get(id) : -1;
+      if (idx >= 0 && idx < state.entityNavIds.length - 1) {
+        const nextId = state.entityNavIds[idx + 1];
+        els.entityId.value = String(nextId);
+        applyEntity();
+      }
+    });
+
+    els.clearPaintBtn.addEventListener('click', () => {
+      state.paint.clear();
+      saveCurrentBuffers();
+      setDirty(true);
+      redraw();
+      refreshExport();
+    });
+
+    els.saveDraftBtn.addEventListener('click', () => {
+      saveDraftToLocal();
+    });
+
+    els.zoom.addEventListener('change', () => {
+      applyEntity();
+    });
+
+    els.tileSize.addEventListener('change', () => {
+      applyEntity();
+    });
+
+    els.groupId.addEventListener('change', () => {
+      const gid = Math.max(1, Number(els.groupId.value) || 1);
+      if (!state.groupNames.has(gid)) state.groupNames.set(gid, `group_${gid}`);
+      els.groupName.value = state.groupNames.get(gid);
+    });
+
+    els.syncNameBtn.addEventListener('click', syncGroupName);
+    els.eraseGroupBtn.addEventListener('click', eraseCurrentGroup);
+    els.copyBtn.addEventListener('click', copyJson);
+    els.downloadBtn.addEventListener('click', downloadJson);
+    els.copySaveCmdBtn.addEventListener('click', () => copyText(buildSaveCmd(), 'Copied save command.'));
+    els.copyApplyCmdBtn.addEventListener('click', () => copyText(buildApplyCmd(true), 'Copied save+apply command.'));
+    els.applyNowBtn.addEventListener('click', async () => {
+      try {
+        await saveAndApplyNow();
+      } catch (err) {
+        setStatus(`Apply failed: ${err.message || err}`);
+      }
+    });
+
+    els.canvas.addEventListener('mousedown', (e) => {
+      state.dragging = true;
+      state.eraseMode = e.shiftKey;
+      paintAt(e.offsetX, e.offsetY);
+    });
+    window.addEventListener('mouseup', () => { state.dragging = false; });
+    els.canvas.addEventListener('mousemove', (e) => {
+      if (!state.dragging) return;
+      paintAt(e.offsetX, e.offsetY);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Shift') state.eraseMode = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'Shift') state.eraseMode = false;
+    });
+
+    (async () => {
+      try {
+        await loadData();
+      } catch (err) {
+        setStatus(`Init failed: ${err.message || err}`);
+      }
+    })();
+  </script>
+</body>
+</html>

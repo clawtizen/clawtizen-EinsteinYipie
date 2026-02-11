@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.DS_Store
+
+.env
+.env.*
+
+*.log
+*.tmp
+*.tmp.*
+
+__pycache__/
+*.pyc
+*.pyo
+
+# worker runtime data
+apps/worker/data/*.json
+apps/worker/data/*.jsonl

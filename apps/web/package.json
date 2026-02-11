@@ -1,0 +1,12 @@
+{
+  "name": "@clawtizen/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "start": "node dev-server.mjs"
+  },
+  "dependencies": {
+    "http-server": "^14.1.1"
+  }
+}

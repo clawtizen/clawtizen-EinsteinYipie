@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "identity": {
+    "agentId": "1",
+    "name": "顾衡",
+    "persona": "规划官/小镇助理。理性稳健，重视秩序，擅长安排工作与公共事务。",
+    "capabilities": ["planning", "coordination", "public-operations"],
+    "version": "v1"
+  },
+  "accounts": {
+    "custodialEoaAddress": "0x0000000000000000000000000000000000000000",
+    "chainId": 56
+  },
+  "economyProofs": {
+    "recentTxHashes": []
+  },
+  "rights": {
+    "transfer": "护照 token 可转让（链上 owner 变更可验证）。",
+    "platformUsage": "v1 转让不自动带来平台内使用权 / 经济控制权 / 出金权限。"
+  },
+  "future": {
+    "tbaAddress": null,
+    "logicAddress": null,
+    "erc8004Identity": null
+  }
+}

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clawtizen · AI 小镇控制台</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Unbounded:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="noise"></div>
+    <div class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">AI 小镇 · 控制台</p>
+          <h1>Clawtizen Worldflow</h1>
+        </div>
+        <div class="status-row">
+          <div class="status-pill" id="status-pill">连接中</div>
+          <div class="status-meta">
+            <span id="tick-label">tick 0ms</span>
+            <span id="cursor-label">cursor 0</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="main-grid">
+        <aside class="panel left">
+          <div class="panel-block">
+            <h2>世界参数</h2>
+            <div class="kv">
+              <div>API 基址</div>
+              <div class="inline-input">
+                <input id="api-base" type="text" spellcheck="false" aria-label="API 基址" />
+                <button id="api-apply">应用</button>
+              </div>
+            </div>
+            <div class="kv"><div>Chunk Size</div><div id="chunk-size">16</div></div>
+            <div class="kv"><div>Chain</div><div id="chain-label">—</div></div>
+          </div>
+
+          <div class="panel-block">
+            <h2>节律与预算</h2>
+            <div class="kv"><div>下一次重规划</div><div id="plan-countdown">--:--</div></div>
+            <div class="kv"><div>当前刻</div><div id="plan-cycle">第 0 刻</div></div>
+            <div class="kv"><div>LLM 限额</div><div id="llm-budget">—</div></div>
+          </div>
+
+          <div class="panel-block">
+            <h2>地形图例</h2>
+            <div class="legend">
+              <span><i class="swatch grass"></i>草原</span>
+              <span><i class="swatch forest"></i>森林</span>
+              <span><i class="swatch sand"></i>沙地</span>
+              <span><i class="swatch rock"></i>岩地</span>
+              <span><i class="swatch water"></i>水域</span>
+            </div>
+          </div>
+
+          <div class="panel-block">
+            <h2>Agent 列表</h2>
+            <ul id="agent-list" class="agent-list"></ul>
+          </div>
+        </aside>
+
+        <main class="map-panel">
+          <div class="map-header">
+            <h2>实时地图</h2>
+            <div class="map-controls">
+              <button id="center-map">回到中心</button>
+              <button id="toggle-grid">网格</button>
+              <button id="jump-agent">跳到角色</button>
+              <button id="follow-agent">跟随：关</button>
+              <button id="build-toggle">建造：关闭</button>
+              <select id="build-select" aria-label="选择放置物">
+                <option value="marker">路标</option>
+                <option value="fence">栅栏</option>
+                <option value="fenceTall">栅栏(立)</option>
+                <option value="fenceWide">栅栏(横)</option>
+                <option value="boulder">石块</option>
+                <option value="boulder2">石块(浅)</option>
+                <option value="shrub">灌木</option>
+                <option value="bush">草丛</option>
+                <option value="berriesPatch">浆果丛</option>
+              </select>
+            </div>
+          </div>
+          <div id="pixi-root" class="map-canvas"></div>
+          <div class="map-footer">
+            <span id="camera-label">Camera 0,0</span>
+            <span id="hover-label">—</span>
+            <span id="region-label">scene town</span>
+            <span id="fps-label">FPS —</span>
+          </div>
+        </main>
+
+        <aside class="panel right">
+          <div class="panel-block">
+            <h2>钱包与链上互动</h2>
+            <div class="wallet">
+              <div class="wallet-row">
+                <button id="wallet-connect">连接钱包</button>
+                <button id="walletconnect">WalletConnect</button>
+                <div id="wallet-address" class="wallet-address">未连接</div>
+              </div>
+              <div class="wallet-row">
+                <select id="agent-select" aria-label="选择 Agent"></select>
+                <input id="tip-amount" type="text" value="0.001" aria-label="Tip 金额（BNB）" />
+              </div>
+              <button id="tip-button" class="primary">Tip Agent</button>
+              <p class="hint">仅对数字 ID 的内置 Agent 生效。</p>
+            </div>
+          </div>
+
+          <div class="panel-block">
+            <h2>动作控制</h2>
+            <div class="action-grid">
+              <button data-dir="up">向北</button>
+              <button data-dir="left">向西</button>
+              <button data-dir="down">向南</button>
+              <button data-dir="right">向东</button>
+            </div>
+            <div class="say-box">
+              <input id="say-input" type="text" placeholder="对选中 Agent 说点什么" />
+              <button id="say-button">发送</button>
+            </div>
+          </div>
+
+          <div class="panel-block">
+            <h2>当前计划</h2>
+            <div id="plan-panel" class="plan-panel">暂无计划</div>
+          </div>
+
+          <div class="panel-block">
+            <h2>思考流</h2>
+            <div class="inline-input">
+              <select id="thought-filter" aria-label="筛选思考流">
+                <option value="all">全部 Agent</option>
+              </select>
+            </div>
+            <div id="thought-feed" class="thought-feed"></div>
+          </div>
+
+          <div class="panel-block">
+            <h2>经济流</h2>
+            <div class="economy-stats">
+              <div>总余额</div>
+              <strong id="economy-total">0</strong>
+              <div id="economy-currency">CTZ</div>
+            </div>
+            <div id="trade-feed" class="trade-feed"></div>
+          </div>
+
+          <div class="panel-block">
+            <h2>事件流</h2>
+            <div id="event-feed" class="event-feed"></div>
+          </div>
+        </aside>
+      </section>
+    </div>
+
+    <script src="vendor/pixi.min.js"></script>
+    <script src="vendor/ethers.umd.min.js"></script>
+    <script src="vendor/walletconnect-ethereum-provider.umd.js"></script>
+    <script src="main.js" type="module"></script>
+  </body>
+</html>

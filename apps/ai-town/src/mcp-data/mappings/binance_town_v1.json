@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "name": "binance_town_v1",
+  "createdAt": "2026-02-09T08:11:26.202Z",
+  "tileset": {
+    "path": "apps/ai-town/public/assets/binance_town/atlas_all_clean.png",
+    "resolvedPath": "apps/ai-town/public/assets/binance_town/atlas_all_clean.png",
+    "tileSize": 32,
+    "columns": 64,
+    "width": 2048,
+    "height": 6144,
+    "rows": 192,
+    "tileCount": 12288,
+    "fileSha256": "d8740bf71fa38797bc26ded184de7eadde179099aee5c7d7d24f492a2d99682e"
+  },
+  "entries": {
+    "sand": {
+      "semantic": "sand",
+      "tileId": 12,
+      "col": 12,
+      "row": 0,
+      "tileSha256": "eaac6e787f0b7c1e6b7a3687332683c4f62546150b820d880c6e1e58492f9e4f",
+      "note": "Sand pattern",
+      "category": "ground",
+      "walkable": true
+    },
+    "water": {
+      "semantic": "water",
+      "tileId": 67,
+      "col": 3,
+      "row": 1,
+      "tileSha256": "40a6c2f6887d5c8b9ef68e4020f9d72184578d5e41830c502c168e20f49a749d",
+      "note": "Water tile",
+      "category": "water",
+      "walkable": false
+    },
+    "road_v": {
+      "semantic": "road_v",
+      "tileId": 7,
+      "col": 7,
+      "row": 0,
+      "tileSha256": "ca9da06a6d185f5ca28cbb28741820472641c5616fff5062618c0dcf250399a9",
+      "note": "Vertical road",
+      "category": "road",
+      "walkable": true
+    },
+    "road_h": {
+      "semantic": "road_h",
+      "tileId": 43,
+      "col": 43,
+      "row": 0,
+      "tileSha256": "ab3f06bbe697d02be5f48495909c28c78ba16c04125a6cda14ffd972cbf897da",
+      "note": "Horizontal road",
+      "category": "road",
+      "walkable": true
+    },
+    "road_x": {
+      "semantic": "road_x",
+      "tileId": 42,
+      "col": 42,
+      "row": 0,
+      "tileSha256": "676db492d42e44b0ed0028bee0b0e067aaff493fae29bc1158d931ca1e74f63b",
+      "note": "Road junction",
+      "category": "road",
+      "walkable": true
+    },
+    "tech_floor": {
+      "semantic": "tech_floor",
+      "tileId": 110,
+      "col": 46,
+      "row": 1,
+      "tileSha256": "be49d71907e371395973a06794aed2a395ae98e302ef33e9411b16b7366893c8",
+      "note": "Tech floor dark",
+      "category": "floor",
+      "walkable": true
+    },
+    "tech_wall": {
+      "semantic": "tech_wall",
+      "tileId": 8,
+      "col": 8,
+      "row": 0,
+      "tileSha256": "9512a1d1b04fd332d7096b31cd220a6e2f108850da800ba3ba90f53260319318",
+      "note": "Tech wall",
+      "category": "wall",
+      "walkable": false
+    },
+    "obelisk": {
+      "semantic": "obelisk",
+      "tileId": 11,
+      "col": 11,
+      "row": 0,
+      "tileSha256": "84ac4e3a4d6212b0c62ea1b51c95bc03c1b95967377d636772200b8b46ff5ab1",
+      "note": "Binance Obelisk",
+      "category": "landmark",
+      "walkable": false
+    },
+    "bull": {
+      "semantic": "bull",
+      "tileId": 322,
+      "col": 2,
+      "row": 5,
+      "tileSha256": "493512097db165189b92e45fbb84648483fb6ca6abf35a913afae7ccf719d3f8",
+      "note": "Golden Bull",
+      "category": "statue",
+      "walkable": false
+    },
+    "palm": {
+      "semantic": "palm",
+      "tileId": 28,
+      "col": 28,
+      "row": 0,
+      "tileSha256": "8bd6c44d8db48839c4f5a6ad14a85e0f9cfef325341fd1c09fdec631a89de209",
+      "note": "Palm Tree",
+      "category": "prop",
+      "walkable": false
+    },
+    "kiosk": {
+      "semantic": "kiosk",
+      "tileId": 6456,
+      "col": 56,
+      "row": 100,
+      "tileSha256": "3a27f12ac61c70b64ee48888fdeea714ff4327677564a53e13e0158c462fa7c8",
+      "note": "Trading Kiosk Terminal",
+      "category": "prop",
+      "walkable": false
+    },
+    "chair_office": {
+      "semantic": "chair_office",
+      "tileId": 320,
+      "col": 0,
+      "row": 5,
+      "tileSha256": "df866eddd56b338a387c81e959bfd2a2341205f6049331c9068579bb055ba5e7",
+      "note": "Office Chair",
+      "category": "furniture",
+      "walkable": true
+    },
+    "armchair": {
+      "semantic": "armchair",
+      "tileId": 353,
+      "col": 33,
+      "row": 5,
+      "tileSha256": "7c11b0d42181ea29fa9eeea40774c552dc3fb01d8dc94bca43b4f9476447639c",
+      "note": "Armchair",
+      "category": "furniture",
+      "walkable": false
+    },
+    "table_round": {
+      "semantic": "table_round",
+      "tileId": 10264,
+      "col": 24,
+      "row": 160,
+      "tileSha256": "fcbdb06c2f67bdc99a2cc03d2146b14ceed7bbdde9b0dce7d98fe5e6041f71cb",
+      "note": "Round Table",
+      "category": "furniture",
+      "walkable": false
+    },
+    "palm_indoor": {
+      "semantic": "palm_indoor",
+      "tileId": 330,
+      "col": 10,
+      "row": 5,
+      "tileSha256": "6a674f4171bd8c12eef9e96de719b93c214255c4c90382be4481654e4903a035",
+      "note": "Indoor Palm",
+      "category": "prop",
+      "walkable": false
+    },
+    "server_rack": {
+      "semantic": "server_rack",
+      "tileId": 331,
+      "col": 11,
+      "row": 5,
+      "tileSha256": "7298680dace86b54b1b876950b42d9382406f5cf1f38c82b833868976c3a573a",
+      "note": "Server Rack",
+      "category": "tech",
+      "walkable": false
+    },
+    "desk_trading": {
+      "semantic": "desk_trading",
+      "tileId": 345,
+      "col": 25,
+      "row": 5,
+      "tileSha256": "d08d5efcd1b8560534f178ded53b9dc515b08b9b4001fe7594cd8c40b798869e",
+      "note": "Trading Desk",
+      "category": "furniture",
+      "walkable": false
+    },
+    "sofa_black": {
+      "semantic": "sofa_black",
+      "tileId": 10256,
+      "col": 16,
+      "row": 160,
+      "tileSha256": "b2b6edf68d1b6715feb23ddc0b8f7bec36b2d25f87879509f3082d9028bb1981",
+      "note": "Black Sofa",
+      "category": "furniture",
+      "walkable": false
+    }
+  }
+}

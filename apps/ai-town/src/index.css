@@ -1,0 +1,432 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Upheaval Pro';
+  src: url(/assets/fonts/upheaval_pro.ttf);
+}
+
+@font-face {
+  font-family: 'VCR OSD Mono';
+  src: url(/assets/fonts/vcr_osd_mono.ttf);
+}
+
+.font-display {
+  font-family: 'Upheaval Pro', 'sans-serif';
+}
+
+.font-body {
+  font-family: 'VCR OSD Mono', 'monospace';
+}
+
+.font-system {
+  font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+}
+
+:root {
+  --foreground-rgb: 0, 0, 0;
+  --background-start-rgb: 214, 219, 220;
+  --background-end-rgb: 255, 255, 255;
+
+  /* Binance Town (Black/Gold) theme tokens */
+  --bn-bg: 6, 7, 10; /* near-black */
+  --bn-panel: 10, 11, 14;
+  --bn-fg: 255, 255, 255;
+  --bn-gold: 240, 185, 11; /* Binance Yellow/Gold */
+  --bn-gold-2: 252, 213, 53; /* Lighter Gold */
+  --bn-gold-deep: 171, 127, 14;
+  --bn-line: 240, 185, 11;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --foreground-rgb: 255, 255, 255;
+    --background-start-rgb: 0, 0, 0;
+    --background-end-rgb: 0, 0, 0;
+  }
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: linear-gradient(to bottom, transparent, rgb(var(--background-end-rgb)))
+    rgb(var(--background-start-rgb));
+}
+
+.game-background {
+  /* Landing background image path: replace ../assets/background.webp to customize cover art. */
+  background: radial-gradient(
+      1200px 700px at 50% 15%,
+      rgba(212, 166, 58, 0.10),
+      rgba(0, 0, 0, 0) 55%
+    ),
+    linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.82)),
+    url(../assets/background.webp);
+  background-blend-mode: screen, multiply, normal;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+.game-title {
+  position: relative;
+  display: inline-block;
+  background: linear-gradient(
+    175deg,
+    rgb(var(--bn-gold-2)) 0%,
+    rgba(255, 242, 182, 0.98) 26%,
+    rgb(var(--bn-gold)) 58%,
+    rgba(var(--bn-gold-deep), 0.96) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 160% 160%;
+  filter:
+    drop-shadow(0 0.08em 0 rgba(0, 0, 0, 0.86))
+    drop-shadow(0 0 36px rgba(240, 185, 11, 0.34))
+    drop-shadow(0 0 100px rgba(240, 185, 11, 0.22));
+  font-family: 'Cinzel', 'Times New Roman', serif;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.game-title-ornate::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -0.09em;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(240, 185, 11, 0) 0%,
+    rgba(240, 185, 11, 0.7) 22%,
+    rgba(255, 243, 184, 0.95) 50%,
+    rgba(240, 185, 11, 0.7) 78%,
+    rgba(240, 185, 11, 0) 100%
+  );
+  box-shadow: 0 0 22px rgba(240, 185, 11, 0.45);
+}
+
+.bn-subtitle {
+  color: rgba(var(--bn-fg), 0.92);
+  text-shadow:
+    0 0.1em 0 rgba(0, 0, 0, 0.65),
+    0 0 22px rgba(0, 0, 0, 0.25);
+  max-width: min(90vw, 1100px);
+}
+
+.bn-panel {
+  color: rgba(var(--bn-fg), 0.92);
+  background: linear-gradient(
+    180deg,
+    rgba(10, 11, 14, 0.85) 0%,
+    rgba(6, 7, 10, 0.95) 100%
+  );
+  border-left: 1px solid rgba(var(--bn-line), 0.55);
+  border-top: 1px solid rgba(var(--bn-line), 0.25);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.bn-card-header {
+  background: linear-gradient(
+    180deg,
+    rgba(var(--bn-gold), 0.18) 0%,
+    rgba(var(--bn-gold), 0.08) 55%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  border-bottom: 1px solid rgba(var(--bn-line), 0.35);
+}
+
+.bn-btn-inner {
+  background: rgba(var(--bn-bg), 0.68);
+}
+
+.bn-item {
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(var(--bn-line), 0.18);
+}
+
+.bn-muted {
+  color: rgba(var(--bn-fg), 0.72);
+}
+
+.game-frame {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgba(var(--bn-line), 0.34);
+  box-shadow:
+    0 36px 120px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 0 28px rgba(var(--bn-gold), 0.06);
+  background:
+    radial-gradient(120% 120% at 50% 0%, rgba(240, 185, 11, 0.08) 0%, rgba(0, 0, 0, 0) 46%),
+    rgba(var(--bn-bg), 0.38);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.game-frame::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(var(--bn-line), 0.25);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.town-stage-wrap {
+  padding: 0 clamp(10px, 2vw, 20px);
+}
+
+.town-stage {
+  margin-inline: auto;
+}
+
+.town-map-control {
+  border: 1px solid rgba(var(--bn-line), 0.35);
+  color: rgba(255, 244, 212, 0.96);
+  background: linear-gradient(180deg, rgba(30, 31, 37, 0.7) 0%, rgba(12, 12, 16, 0.86) 100%);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  transition: all 160ms ease;
+}
+
+.town-map-control:hover {
+  border-color: rgba(var(--bn-line), 0.8);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.4),
+    0 0 18px rgba(240, 185, 11, 0.2);
+}
+
+.town-side-panel {
+  color: rgba(var(--bn-fg), 0.94);
+  border-top: 1px solid rgba(var(--bn-line), 0.22);
+  border-left: 1px solid rgba(var(--bn-line), 0.22);
+  background:
+    radial-gradient(130% 120% at 0% 0%, rgba(240, 185, 11, 0.1) 0%, rgba(0, 0, 0, 0) 42%),
+    linear-gradient(180deg, rgba(39, 19, 29, 0.78) 0%, rgba(8, 9, 13, 0.95) 65%);
+}
+
+.town-side-panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+.town-side-panel::-webkit-scrollbar-thumb {
+  background: rgba(var(--bn-line), 0.35);
+  border-radius: 999px;
+}
+
+.town-side-intro {
+  border: 1px solid rgba(var(--bn-line), 0.24);
+  border-left: 2px solid rgba(var(--bn-line), 0.72);
+  padding: 10px 12px;
+  background: rgba(10, 11, 15, 0.72);
+}
+
+.town-side-kicker {
+  margin: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: rgba(var(--bn-gold-2), 0.84);
+}
+
+.town-side-intro h2 {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.42;
+  color: rgba(245, 233, 202, 0.92);
+}
+
+.town-empty-state {
+  min-height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 18px;
+  border: 1px dashed rgba(var(--bn-line), 0.28);
+  background: rgba(8, 9, 13, 0.66);
+  color: rgba(var(--bn-fg), 0.82);
+}
+
+.town-section-title {
+  border-bottom: 1px solid rgba(var(--bn-line), 0.38);
+  background: linear-gradient(
+    180deg,
+    rgba(var(--bn-gold), 0.22) 0%,
+    rgba(var(--bn-gold), 0.07) 55%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.town-feed-item {
+  border: 1px solid rgba(var(--bn-line), 0.22);
+  background: linear-gradient(180deg, rgba(18, 20, 28, 0.65) 0%, rgba(5, 6, 10, 0.78) 100%);
+}
+
+.town-economy-card {
+  border-color: rgba(var(--bn-line), 0.34);
+  background:
+    linear-gradient(180deg, rgba(16, 17, 24, 0.86) 0%, rgba(8, 9, 12, 0.92) 100%),
+    rgba(var(--bn-panel), 0.82);
+}
+
+.town-enter-btn {
+  min-width: clamp(180px, 26vw, 260px);
+  justify-content: center;
+  box-shadow:
+    0 18px 32px rgba(0, 0, 0, 0.42),
+    0 0 28px rgba(240, 185, 11, 0.24);
+}
+
+.town-enter-btn .bn-btn-inner {
+  background: rgba(8, 10, 14, 0.92);
+}
+
+.game-progress-bar {
+  border: 5px solid rgb(23, 20, 33);
+}
+
+@keyframes moveStripes {
+  to {
+    background-position: calc(100% + 28px) 0;
+  }
+}
+
+.game-progress-bar-progress {
+  background: repeating-linear-gradient(135deg, white, white 10px, #dfdfdf 10px, #dfdfdf 20px);
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  animation: moveStripes 0.5s linear infinite;
+}
+
+.shadow-solid {
+  text-shadow: 0 0.1em 0 rgba(0, 0, 0, 0.5);
+}
+
+.bubble {
+  border: 1px solid rgba(var(--bn-line), 0.35);
+  background: rgba(var(--bn-panel), 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+.bubble-mine {
+  border-color: rgba(var(--bn-line), 0.6);
+}
+
+.box {
+  border: 1px solid rgba(var(--bn-line), 0.3);
+  background: rgba(var(--bn-panel), 0.8);
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.4),
+    inset 0 0 20px rgba(var(--bn-gold), 0.05);
+  border-radius: 2px;
+}
+
+.desc {
+  border: 1px solid rgba(var(--bn-line), 0.2);
+  background: rgba(var(--bn-panel), 0.7);
+  border-left: 2px solid rgba(var(--bn-line), 0.8);
+}
+
+.chats {
+  border: 1px solid rgba(var(--bn-line), 0.2);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.login-prompt {
+  border-width: 48px;
+  border-image-source: url(../assets/ui/jewel_box.svg);
+  border-image-repeat: stretch;
+  border-image-slice: 40%;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(var(--bn-line), 0.4);
+  padding: 10px 14px;
+  min-height: 44px;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 20, 20, 0.9) 0%,
+    rgba(10, 10, 10, 0.95) 100%
+  );
+  color: rgb(var(--bn-gold));
+  font-family: system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.button span {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .button {
+    font-size: 16px;
+    min-height: 40px;
+    padding: 8px 10px;
+  }
+
+  .button > div,
+  .button > span {
+    vertical-align: top;
+    line-height: 1;
+  }
+}
+
+.button:hover {
+  border-color: rgb(var(--bn-gold));
+  color: #fff;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--bn-gold), 0.2) 0%,
+    rgba(10, 10, 10, 0.9) 100%
+  );
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.4),
+    0 0 15px rgba(240, 185, 11, 0.3);
+  transform: translateY(-1px);
+}
+
+.button:active {
+  transform: translateY(0px);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+.button:active span {
+  transform: none;
+}
+
+p[contenteditable='true']:empty::before {
+  content: attr(placeholder);
+  color: #aaa;
+}
+
+.shape-top-left-corner {
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}

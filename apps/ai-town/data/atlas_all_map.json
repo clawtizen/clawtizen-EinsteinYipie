@@ -1,0 +1,35 @@
+{
+  "tileSize": 32,
+  "columns": 64,
+  "rows": 192,
+  "totalTiles": 12288,
+  "sources": [
+    {
+      "source": "apps/ai-town/public/assets/binance_town/tileset_exterior.png",
+      "tileSize": 32,
+      "columns": 64,
+      "rows": 64,
+      "tileCount": 4096,
+      "tileIdOffset": 0,
+      "tileIdEnd": 4095
+    },
+    {
+      "source": "apps/ai-town/public/assets/binance_town/tileset_modern.png",
+      "tileSize": 32,
+      "columns": 64,
+      "rows": 64,
+      "tileCount": 4096,
+      "tileIdOffset": 4096,
+      "tileIdEnd": 8191
+    },
+    {
+      "source": "apps/ai-town/public/assets/binance_town/tileset_interior.png",
+      "tileSize": 32,
+      "columns": 64,
+      "rows": 64,
+      "tileCount": 4096,
+      "tileIdOffset": 8192,
+      "tileIdEnd": 12287
+    }
+  ]
+}
